@@ -48,6 +48,7 @@ GT5/textures/
 *.DDS
 *.png
 !night-ui/grain.png
+!night-ui/screenshots/*.png
 !docs/banner.png
 !docs/social.png
 !docs/status.png

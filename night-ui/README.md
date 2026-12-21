@@ -67,6 +67,9 @@ This writes `GT5Night.exe` in the repository root. Run it by double-clicking, or
 
 Screenshots for review are in `ui-review/wpf-prototype/`.
 
+Public screenshots in `night-ui/screenshots/` use only the fan-made fallback monogram (no game
+artwork): `public-play.png` and `public-display.png`.
+
 Headless renders for comparison and regression checks:
 
 ```powershell
