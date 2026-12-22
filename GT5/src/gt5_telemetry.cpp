@@ -129,6 +129,12 @@ extern "C" int gt5_bspeclight_wanted(void);   // [bspec-light] gt5_bspeclight.cp
 // gt5_rigstate.cpp: 1 when the test rig's state feed is on (GT5_RIG=1), which wants the car and the radar. [rig]
 extern "C" int gt5_rig_wanted(void);
 #endif
+// [haptics-gate] The port's own state for the experimental haptics bridge. A replay repeats the player's
+// throttle, brake and steering, so the telemetry values alone cannot tell a replay from a live drive.
+extern "C" int rsx_replay_on(void);              // rsx_frame_rate.c: 1 replay, 0 no, -1 not known
+extern "C" int cellPad_race_pause_state(void);   // cellPad.c: 0 race running, 1 paused, -1 not driving/not known
+extern "C" unsigned long long cellPad_last_activity_ms(void);   // cellPad.c: last real pad/key board input
+extern "C" unsigned long long cellPad_now_ms(void);
 extern "C" void gt5_settings_on_change(const char* key,
                                        void (*fn)(const char* key, const char* old_value, const char* new_value, void* user),
                                        void* user);
@@ -1421,6 +1427,26 @@ int build_dirt(const Gt5CarState& st, double session_s, int top_gear, BodyBounce
     f[60] = (st.valid & GT5T_LAPS_TOTAL) ? (float)st.laps_total : 0.0f;
     f[62] = (st.valid & GT5T_LAP) ? (float)st.last_lap_ms / 1000.0f : 0.0f;
     f[63] = (st.valid & GT5T_REDLINE) ? st.rpm_redline / 10.0f : 0.0f;
+    // [haptics-gate] f[64] is unused by this port's DiRT builder. Bit 8 is the haptics permission:
+    // real race, a player's car is being driven, not paused and not a replay. The other bits say why not.
+    // 1 replay, 2 paused, 4 autopilot drives the player's car, 16 race state unknown; 8 = manual drive active.
+    // 32 = a pad or key was used in the last 3 s. A course-preview/attract demo also runs the race engine and
+    // its car accelerates without any player input; without this bit it looks exactly like an active drive.
+    // 64 = the bridge may produce haptics: manual active race (8) AND real recent input (32).
+    // Older telemetry builds leave f[64] zero, so the bridge treats them as inactive (fail safe).
+    int gate = 0;
+    const int replay = rsx_replay_on();
+    const int pause = cellPad_race_pause_state();
+    const unsigned long long padnow = cellPad_now_ms(), act = cellPad_last_activity_ms();
+    const int recent_input = act && padnow >= act && padnow - act <= 3000;
+    if (replay == 1) gate |= 1;
+    if (pause == 1) gate |= 2;
+    if (pause < 0) gate |= 16;
+    if (gt5_autopilot_state() == 2) gate |= 4;
+    if (pause == 0 && replay != 1 && !(gate & 4)) gate |= 8;
+    if (recent_input) gate |= 32;
+    if ((gate & 8) && recent_input) gate |= 64;
+    f[64] = (float)gate;
     f[65] = (float)top_gear;
     for (int i = 0; i < 66; i++) putf(out + 4 * i, f[i]);
     return 264;
