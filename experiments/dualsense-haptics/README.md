@@ -55,10 +55,13 @@ set "GT5_TELEMETRY=dirt"
 set "GT5_TELEMETRY_ADDR=127.0.0.1:20777"
 set "PAD_RUMBLE_STRENGTH=0"
 set "PAD_RUMBLE_BOTH="
+set "PAD_DS_RUMBLE=0"
 ```
 
 `PAD_RUMBLE_STRENGTH=0` silences the port's old motor rumble so the two systems cannot fight.
-Keep it set while testing; restore your previous values to go back to the legacy rumble.
+`PAD_DS_RUMBLE=0` also stops the port's direct DualSense rumble writer, leaving the haptic
+actuators to the bridge entirely. Keep these set while testing; restore your previous values
+to go back to the legacy rumble.
 
 ## Run
 
