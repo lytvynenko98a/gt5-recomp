@@ -9,9 +9,9 @@ which effects survive. This experiment leaves the old motor bytes off and instea
 stereo haptic audio from the port's telemetry, sent to a DualSense over Bluetooth HID report
 `0x32`.
 
-This branch is based on upstream `test-build-48`. It contains a small companion change in
-`GT5/src/gt5_telemetry.cpp` that adds a driving-state mask to the otherwise unused DiRT field
-`f[64]`.
+This branch is based on upstream `main` at **v1.0.1** (rebased from the original test-build-48
+prototype on 23 Dec 2026). It contains a small companion change in `GT5/src/gt5_telemetry.cpp`
+that adds a driving-state mask to the otherwise unused DiRT field `f[64]`.
 
 ## What it does
 
